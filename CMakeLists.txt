@@ -1,5 +1,37 @@
 cmake_minimum_required(VERSION 3.0)
 
+option(PORTMASTER_LINUX "Build the SDL2-based PortMaster launcher" OFF)
+
+if(PORTMASTER_LINUX)
+  project(so_loader_portmaster C)
+
+  find_package(PkgConfig REQUIRED)
+  pkg_check_modules(SDL2 REQUIRED sdl2)
+
+  add_executable(portmaster_loader
+          portmaster/main.c
+          portmaster/platform.c
+          portmaster/gl_context.c
+          portmaster/input.c
+          portmaster/game_loader.c
+          lib/sha1/sha1.c)
+
+  target_include_directories(portmaster_loader
+          PRIVATE ${SDL2_INCLUDE_DIRS}
+          PRIVATE ${CMAKE_SOURCE_DIR}/lib/sha1
+          PRIVATE ${CMAKE_SOURCE_DIR}/portmaster)
+
+  target_link_libraries(portmaster_loader
+          ${SDL2_LIBRARIES}
+          m
+          dl
+          pthread)
+
+  set_target_properties(portmaster_loader PROPERTIES
+          RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/portmaster)
+
+else()
+
 if(NOT DEFINED CMAKE_TOOLCHAIN_FILE)
   if(DEFINED ENV{VITASDK})
     set(CMAKE_TOOLCHAIN_FILE "$ENV{VITASDK}/share/vita.toolchain.cmake" CACHE PATH "toolchain file")
@@ -223,3 +255,5 @@ add_custom_target(dump
 add_custom_target(reboot
         COMMAND echo reboot | nc ${PSVITAIP} 1338
 )
+
+endif() # PORTMASTER_LINUX
