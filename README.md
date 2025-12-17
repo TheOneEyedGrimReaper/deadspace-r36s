@@ -8,6 +8,7 @@ Dead Space · PSVita Port
   <a href="#faq">FAQ</a> •
   <a href="#known-issues">Known Issues</a> •
   <a href="#build-instructions-for-developers">How to compile</a> •
+  <a href="#porting-to-linux-handhelds-portmaster">PortMaster (Linux)</a> •
   <a href="#credits">Credits</a> •
   <a href="#license">License</a>
 </p>
@@ -223,6 +224,21 @@ cmake --build build --target dump # Fetch latest coredump and parse
 ```
 
 For more information and build options, read the [CMakeLists.txt](CMakeLists.txt).
+
+Porting to Linux Handhelds (PortMaster)
+----------------
+
+The Vita-centric codebase requires significant refactoring to run on Linux handhelds through PortMaster. A detailed checklist covering build, input, graphics, audio, and packaging considerations lives in [PORTMASTER.md](PORTMASTER.md). Follow that guide to introduce an SDL/EGL-based backend while preserving the existing Vita path.
+
+An initial SDL2 scaffold is available for experimentation:
+
+```bash
+cmake -Bbuild -DPORTMASTER_LINUX=ON .
+cmake --build build
+./build/portmaster/portmaster_loader
+```
+
+Point `DEADSPACE_DATA_PATH` to a directory containing the Xperia Play v1.1.33 assets (with `lib/armeabi/libEAMGameDeadSpace.so`) to pass the hash check. The scaffold currently validates assets and opens an SDL window; game loading is a work in progress.
 
 Credits
 ----------------
